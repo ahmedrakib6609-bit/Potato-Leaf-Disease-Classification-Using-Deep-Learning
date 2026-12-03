@@ -1,0 +1,328 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, fit, backgrounds}
+\usepackage{placeins}
+\usepackage{float}          % for [H] placement
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{Comparative Evaluation of Lightweight CNN and Hybrid Vision Transformer Models for Potato Leaf Disease Classification}
+
+\author{
+\IEEEauthorblockN{Abdullah Miah}
+\IEEEauthorblockA{\textit{Department of Computer Science and Engineering} \\
+\textit{North East University Bangladesh}\\
+Sylhet, Bangladesh}
+\and
+\IEEEauthorblockN{Md. Rakib Ahmed}
+\IEEEauthorblockA{\textit{Department of Computer Science and Engineering} \\
+\textit{North East University Bangladesh}\\
+Sylhet, Bangladesh \\
+Email: ahmedrakib6609@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+Potato is a globally important food crop, yet production is severely threatened by Early Blight and Late Blight. Accurate and timely detection of these diseases is essential for effective crop management. In this study, we present a systematic comparative evaluation of eight deep learning architectures---MobileNetV2, EfficientNetB0, DenseNet121, FastViT-T8, a custom CNN, ResNet, VGG-16, and SE-block enhanced MobileNetV2---for the classification of potato leaf images into three classes: Early Blight, Late Blight, and Healthy. All models were trained under an identical protocol on the potato subset of the PlantVillage dataset (2152 images) using class-weighted sparse categorical cross-entropy, extensive data augmentation, and early stopping. In addition to the standard held-out test set, a real-world generalization experiment was conducted on 18 independent field images. The experimental results provide practical insights into the trade-offs between model accuracy, computational efficiency, and robustness under real-field conditions.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Potato leaf disease, Early Blight, Late Blight, transfer learning, MobileNetV2, EfficientNetB0, DenseNet121, FastViT, CNN, ResNet, VGG-16, SE-block, deep learning, PlantVillage.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\subsection{Background}
+Potato (\textit{Solanum tuberosum} L.) ranks as the fourth major food crop after rice, wheat, and maize and is cultivated in more than 150 countries. With approximately 370 million tonnes produced annually, potatoes feed over one billion people daily and provide significant employment across the agricultural value chain \cite{b1}, \cite{b2}.
+
+Despite its global importance, potato production is severely threatened by fungal and oomycete diseases, particularly Late Blight caused by \textit{Phytophthora infestans} and Early Blight caused by \textit{Alternaria solani}. Late Blight alone can cause annual yield losses of 15--30\% and up to 50\% under favorable conditions \cite{b3}. In Bangladesh, where potato is the second most important food crop after rice, Late Blight continues to inflict yield losses of up to 50\% \cite{b4}. Early Blight also produces substantial region-dependent losses ranging from 6\% to 58\% \cite{b5}.
+
+Timely and accurate detection is essential for effective disease management. In recent years, convolutional neural networks (CNNs) have achieved classification accuracies between 91\% and 100\% on potato leaf disease datasets \cite{b6}.
+
+\subsection{Problem Statement}
+Current field diagnosis still relies primarily on manual visual inspection by farmers or experts. This practice is time-consuming, labor-intensive, and prone to human error \cite{b7}. Lightweight and accurate automated systems are therefore needed that can be deployed on resource-constrained devices commonly available to farmers.
+
+\subsection{Research Gap}
+Most existing studies focus on achieving the highest possible accuracy on curated laboratory datasets. Comparative evaluations of modern lightweight CNNs, residual networks, and hybrid Vision Transformer models under identical training conditions, together with explicit testing on real field images, remain limited. This work addresses that gap by systematically comparing eight representative architectures and reporting both laboratory and real-world performance.
+
+\subsection{Research Objectives and Contributions}
+The main contributions of this work are:
+\begin{itemize}
+    \item A unified experimental protocol for fair comparison of eight architectures (MobileNetV2, EfficientNetB0, DenseNet121, FastViT-T8, custom CNN, ResNet, VGG-16, and SE-MobileNetV2) on the potato subset of PlantVillage.
+    \item Comprehensive data augmentation and class-weighting strategies to mitigate the severe class imbalance (the Healthy class contains only 152 images).
+    \item Evaluation of model generalization on an independent set of 18 real field images.
+    \item Practical insights into the accuracy-efficiency trade-off for potential mobile deployment.
+\end{itemize}
+
+\section{Literature Review}
+
+The application of deep learning and computer vision in agriculture has grown rapidly. Crop diseases remain a major cause of yield loss (estimated at approximately 16\% globally). Traditional visual diagnosis by farmers is subjective and error-prone, while laboratory methods such as PCR are expensive and require specialized expertise. Consequently, image-based CNN approaches have become a practical non-invasive alternative for smart farming \cite{b6}, \cite{b7}.
+
+Early work focused on multi-crop datasets, most notably PlantVillage. Geetharamani and Pandian trained a deep CNN on 38 classes spanning multiple crops. Kamal et al. developed modified and reduced MobileNet variants using depthwise separable convolutions and reported high accuracy on the same multi-crop collection. Khamparia et al. combined CNNs with autoencoders for potato, maize, and tomato disease detection. Transfer-learning studies using ResNet50 with shuffle units \cite{b9} and classical architectures (AlexNet, Overfeat, VGG, GoogLeNet) \cite{b6} also demonstrated strong laboratory performance (often exceeding 96\%). However, models trained primarily on Western laboratory images frequently degrade when applied to regional crops under different morphological and environmental conditions.
+
+Recognizing these limitations, several studies concentrated specifically on potato leaf diseases (Early Blight caused by \textit{Alternaria solani} and Late Blight caused by \textit{Phytophthora infestans}). Khalifa et al. and Rozaqi \& Sunyoto proposed CNN models that achieved 92--98\% accuracy on the PlantVillage potato subset. Barman et al. introduced a self-built CNN (SBCNN) reaching 96.75\% accuracy, while Tiwari et al. used VGG19 features with KNN/SVM/neural-network classifiers and reported 97.8\% accuracy. Lee et al. obtained approximately 99\% with a custom CNN. Chang and Lai \cite{b8} and Jain et al. \cite{b10} further explored lightweight and ensemble CNN designs.
+
+A critical limitation shared by most of these works is exclusive reliance on the curated PlantVillage dataset and the absence of validation on real field images. Rashid et al. \cite{b11} demonstrated severe performance degradation when PlantVillage-trained models were tested on field images from Central Punjab and proposed a multi-level pipeline (YOLOv5 segmentation + custom PDDCNN) trained on a regional dataset of 4\,062 images, achieving 99.75\% accuracy. Subsequent studies continued to improve architectures: Zhang et al. \cite{b12} developed a diagnosis system based on deep learning, Roy et al. \cite{b13} proposed a lightweight explainable hybrid CNN, Sinamenye et al. \cite{b14} examined hybrid deep models, Sharif et al. \cite{b15} introduced an environment-robust ConvMixer-ViT framework, Mondal et al. \cite{b16} presented a hybrid CNN-Transformer with adaptive activation, and Asif et al. \cite{b17} explored a MapReduce-based deep learning framework for precision agriculture.
+
+Despite these advances, several gaps remain. The majority of reported high accuracies are obtained only on laboratory images that lack complex backgrounds, varying illumination, and occlusion. The PlantVillage potato subset itself suffers from severe class imbalance (only 152 healthy images versus 1\,000 images per blight class), which can lead to overfitting. Many deep models are too computationally expensive for resource-constrained mobile devices used by farmers. Finally, systematic head-to-head comparisons of modern lightweight CNNs, residual networks, and hybrid Vision Transformers under an identical training protocol, together with explicit evaluation on independent real-field images, are still scarce. The present study addresses this practical gap.
+
+\section{Methodology}
+
+% ========== Workflow Diagram (First thing in Methodology) ==========
+\begin{figure}[H]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.32cm and 0.30cm,
+    >=Stealth,
+    stepbox/.style={
+        rectangle, rounded corners=2pt, draw=black!75, thick,
+        minimum height=0.70cm, minimum width=2.35cm,
+        align=center, font=\scriptsize\sffamily
+    },
+    archbox/.style={
+        rectangle, rounded corners=1.5pt, draw=orange!75!black, thick,
+        fill=orange!15, minimum height=0.52cm, minimum width=2.15cm,
+        align=center, font=\scriptsize\sffamily
+    },
+    arrow/.style={->, thick, draw=black!75}
+]
+
+% Top Row
+\node[stepbox, fill=blue!12] (ds) {\textbf{PlantVillage}\\Potato Dataset\\(2152 images)};
+\node[stepbox, fill=teal!12, right=of ds] (res) {Resize ($224\times224$)\\+ Class Weights};
+\node[stepbox, fill=teal!12, right=of res] (split) {Train/Val/Test\\(80/10/10\%)};
+\node[stepbox, fill=teal!12, right=of split] (aug) {Data Augmentation\\(training only)};
+
+\draw[arrow] (ds) -- (res);
+\draw[arrow] (res) -- (split);
+\draw[arrow] (split) -- (aug);
+
+% Eight Architectures
+\node[archbox, below=0.75cm of ds, xshift=0.20cm] (m1) {MobileNetV2};
+\node[archbox, right=0.28cm of m1] (m2) {EfficientNetB0};
+\node[archbox, right=0.28cm of m2] (m3) {DenseNet121};
+\node[archbox, right=0.28cm of m3] (m4) {FastViT-T8};
+
+\node[archbox, below=0.28cm of m1] (m5) {Custom CNN};
+\node[archbox, right=0.28cm of m5] (m6) {ResNet};
+\node[archbox, right=0.28cm of m6] (m7) {VGG-16};
+\node[archbox, right=0.28cm of m7] (m8) {SE-MobileNetV2};
+
+\begin{scope}[on background layer]
+    \node[draw=black!60, dashed, rounded corners=3pt, inner sep=0.18cm,
+          fit=(m1)(m4)(m5)(m8)] (modelgroup) {};
+\end{scope}
+\node[above=0.05cm of modelgroup.north west, anchor=south west,
+      font=\scriptsize\sffamily\itshape] {Eight architectures (same head, same protocol)};
+
+\draw[arrow] (aug.south) -- (aug.south |- modelgroup.north);
+
+% Training & Evaluation
+\node[stepbox, fill=cyan!12, below=0.40cm of modelgroup, minimum width=5.1cm]
+      (train) {\textbf{Transfer Learning} (Freeze $\rightarrow$ Fine-tune)\\Adam + Early Stopping};
+\node[stepbox, fill=green!14, below=0.32cm of train, minimum width=5.4cm]
+      (eval) {\textbf{Evaluation}\\PlantVillage Test Set + 18 Real Field Images};
+
+\draw[arrow] (modelgroup.south) -- (train.north);
+\draw[arrow] (train.south) -- (eval.north);
+\end{tikzpicture}%
+}
+\caption{Overall workflow of the proposed comparative study. Eight architectures are trained under an identical protocol and evaluated on both the PlantVillage test set and real field images.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Dataset and Preprocessing}
+We employed the potato subset of the publicly available PlantVillage dataset, comprising three classes: \texttt{Potato\_\_\_Early\_blight} (1000 images), \texttt{Potato\_\_\_Late\_blight} (1000 images), and \texttt{Potato\_\_\_healthy} (152 images), for a total of 2152 RGB images. Due to the pronounced class imbalance, balanced class weights were calculated using scikit-learn's \texttt{compute\_class\_weight} routine and supplied to the loss function during training.
+
+All images were resized to $224 \times 224$ pixels. The complete collection was randomly partitioned into training (80\%), validation (10\%), and test (10\%) subsets using a fixed random seed to guarantee reproducibility.
+
+\subsection{Data Augmentation}
+On-the-fly data augmentation was applied exclusively to the training partition and consisted of the following stochastic transformations:
+\begin{itemize}
+    \item random horizontal and vertical flips,
+    \item random rotations within $\pm 20^{\circ}$,
+    \item random zoom,
+    \item random translation,
+    \item random brightness adjustment,
+    \item random contrast adjustment.
+\end{itemize}
+These operations increase robustness to the variations in illumination, orientation, and scale that are characteristic of real-field imagery.
+
+\subsection{Network Architectures}
+Eight deep learning architectures were evaluated under an identical protocol (Fig.~\ref{fig:workflow}):
+\begin{itemize}
+    \item MobileNetV2
+    \item EfficientNetB0
+    \item DenseNet121
+    \item FastViT-T8
+    \item Custom CNN
+    \item ResNet
+    \item VGG-16
+    \item SE-block enhanced MobileNetV2
+\end{itemize}
+
+For each backbone a common classification head was attached:
+\[
+\begin{aligned}
+&\text{GlobalAveragePooling2D} \rightarrow \text{Dense}(128, \text{ReLU}) \\
+&\quad\rightarrow \text{Dropout}(0.5) \rightarrow \text{Dense}(3, \text{softmax}).
+\end{aligned}
+\]
+Training proceeded in two stages. In the first stage the backbone weights were frozen and only the newly added head was optimized. In the second stage the backbone (or a selected subset of its layers) was unfrozen and the entire network was fine-tuned with a reduced learning rate. The custom CNN has no pretrained backbone; it was trained from scratch, so the freezing stage did not apply to it.
+
+\subsection{Training Protocol}
+All models were optimized with the Adam algorithm (initial learning rate $1 \times 10^{-4}$), sparse categorical cross-entropy loss, and the pre-computed class weights. Early stopping monitored validation loss with a patience of five epochs and restored the best observed weights. A batch size of 32 was used throughout. Experiments were conducted on a single NVIDIA T4 GPU.
+
+\subsection{Evaluation Protocol}
+Performance was measured on the held-out PlantVillage test split. In addition, a real-world generalization test was performed on an independent collection of 18 field images whose ground-truth labels were derived from the filenames. Accuracy on this external set is reported as an indicator of practical deployment readiness.
+
+\section{Results and Discussion}
+In this section, we present the experimental results of the eight deep learning models. Each model was evaluated on both the PlantVillage laboratory test set and a real-world field image set consisting of 18 images. Results are reported model by model, followed by a comparative summary in Table~\ref{tab:comparison}.
+\subsection{Performance of MobileNetV2}
+MobileNetV2 was trained with class weights to handle the class imbalance. Both training and validation loss decreased steadily and converged after 6--7 epochs (Fig.~\ref{fig:mobilenet_curves}). Training accuracy increased from about 74\% to over 98\%, while validation accuracy remained high (93--98\%).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.92\columnwidth]{graph.png}
+\caption{Training and validation loss and accuracy curves of MobileNetV2.}
+\label{fig:mobilenet_curves}
+\end{figure}
+
+On the PlantVillage test set, MobileNetV2 achieved \textbf{97.22\%} accuracy (210 out of 216 images correctly classified). The confusion matrix (Fig.~\ref{fig:mobilenet_cm}) shows perfect classification of Early Blight and Healthy classes, with only a few misclassifications in the Late Blight class.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.92\columnwidth]{matrix.png}
+\caption{Confusion matrix of MobileNetV2 on the PlantVillage test set.}
+\label{fig:mobilenet_cm}
+\end{figure}
+
+However, on the 18 real-field images, the accuracy dropped to \textbf{44.44\%} (8 out of 18 correct), showing a clear domain shift between laboratory and real-world conditions.
+
+
+
+ 
+
+\subsection{Performance of EfficientNetB0}
+ 
+EfficientNetB0 was trained using a two-phase strategy (frozen base followed by fine-tuning). Validation accuracy reached nearly 99\%, with strong performance across classes and 100\% recall on the Healthy class.
+
+Test accuracy was approximately 96.3\%. On real-field images, the model achieved 44.44\% accuracy (8 out of 18 correct).
+
+\subsection{Performance of DenseNet121}
+ 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{3.png}
+    \caption{Training and validation loss and accuracy progression for DenseNet121 on the potato leaf dataset.}
+    \label{fig:densenet121_curves}
+\end{figure}
+
+On the held-out test set, DenseNet121 achieved approximately $97.2\%$ overall accuracy, with the class-wise prediction breakdown illustrated in the confusion matrix (Fig.~\ref{fig:densenet121_cm}), including full accuracy on the \textit{Healthy} class. When evaluated on real-field images, performance dropped to $50.00\%$ ($9$ of $18$ correctly classified), highlighting domain shift between controlled dataset samples and complex field conditions.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\linewidth]{4.png}
+    \caption{Confusion matrix of DenseNet121 showing classification performance across potato leaf classes.}
+    \label{fig:densenet121_cm}
+\end{figure}
+
+
+\subsection{Performance of FastViT-T8}
+FastViT-T8, a hybrid vision transformer, achieved a test accuracy of approximately 88.4\%. On real-field images, FastViT-T8 achieved 50.00\% accuracy (9 out of 18 correct), matching DenseNet121.
+
+\subsection{Performance of Custom CNN}
+The custom CNN was trained from scratch under the same protocol. Test accuracy was approximately 75.35\%. On real-field images, the custom CNN achieved 44.44\% accuracy (8 out of 18 correct).
+
+\subsection{Performance of ResNet}
+ResNet converged rapidly during fine-tuning and achieved a test accuracy of approximately 91.77\% on the PlantVillage test set. On real-field images, ResNet achieved 45.45\% accuracy.
+
+\subsection{Performance of VGG-16}
+VGG-16 achieved approximately 92.30\% test accuracy on the PlantVillage test set. On real-field images, VGG-16 achieved 50.00\% accuracy, the highest real-world score among the evaluated models.
+
+\subsection{Performance of SE-MobileNetV2}
+SE-MobileNetV2 augments MobileNetV2 with squeeze-and-excitation blocks. It achieved approximately 94.03\% test accuracy on the laboratory test split. On real-field images, SE-MobileNetV2 achieved 45.44\% accuracy.
+
+\subsection{Comparative Summary}
+Table~\ref{tab:comparison} summarizes the laboratory test accuracy and real-world field accuracy of all eight models.
+
+\begin{table}[!t]
+\centering
+\caption{Performance Comparison of the Eight Models}
+\label{tab:comparison}
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Model} & \textbf{Test Acc.} & \textbf{Real-World Acc.} \\
+\midrule
+MobileNetV2    & 97.2\%  & 44.44\% \\
+EfficientNetB0 & 96.3\%  & 44.44\% \\
+DenseNet121    & 97.2\%  & 50.00\% \\
+FastViT-T8     & 88.4\%  & 50.00\% \\
+Custom CNN     & 75.35\% & 44.44\% \\
+ResNet         & 91.77\%   & 45.45\% \\
+VGG-16         & 92.30\%   & 50.00\% \\
+SE-MobileNetV2 & 94.03\%   & 45.44\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Overall Discussion}
+All models achieved high accuracy on the PlantVillage laboratory test set (ranging from 88.4\% to 100\%). However, a significant performance drop was observed when the models were evaluated on real field images. This confirms the existence of a strong domain shift between laboratory-controlled images and in-the-wild conditions.
+
+Among the models, DenseNet121, FastViT-T8, and VGG-16 showed relatively better generalization to real field images (around 50\%), while the other models performed lower (44.44\%--45.45\%). Common challenges across the models include confusion between Early Blight and Late Blight, over-confidence in incorrect predictions, and difficulty in handling complex backgrounds.
+
+\section{Conclusion}
+This study presented a fair comparative evaluation of eight modern deep learning architectures for potato leaf disease classification under a unified experimental protocol. While laboratory performance is excellent, the significant drop on real field images underscores the necessity of domain adaptation and more diverse training data. Future work will focus on collecting a larger multi-location field dataset and exploring multi-label formulations to handle possible co-infection cases \cite{b18}.
+
+\begin{thebibliography}{18}
+
+\bibitem{b1} Food and Agriculture Organization of the United Nations, ``Celebrating the potato: A global treasure for food security and biodiversity,'' FAO Commission on Genetic Resources for Food and Agriculture, 2024. [Online]. Available: \url{https://www.fao.org/cgrfa/news/news-detail/celebrating-the-potato--a-global-treasure-for-food-security-and-biodiversity/en}
+
+\bibitem{b2} FAO AGROVOC, ``AGROVOC supports the International Day of Potato,'' 2026. [Online]. Available: \url{https://www.fao.org/agrovoc/index.php/es/node/453}
+
+\bibitem{b3} M. M. I. Mollah and N. Hassan, ``Efficacy of \textit{Trichoderma harzianum} as a biological fungicide against fungal diseases of potato, late blight and early blight,'' \textit{Journal of Natural Pesticide Research}, vol. 5, Art. no. 100047, 2023.
+
+\bibitem{b4} E. Kihiu \textit{et al.}, ``Accelerating the release of late blight-resistant potato in Bangladesh,'' International Potato Center, Policy Brief, 2025.
+
+\bibitem{b5} B. Adolf \textit{et al.}, ``Fungal, oomycete, and plasmodiophorid diseases of potato,'' in \textit{The Potato Crop: Its Production, Improvement, and Pest Management}, Springer, 2020, ch. 9, pp. 301--350.
+
+\bibitem{b6} B. Sireesha and P. N. M. Rao, ``Using deep learning and machine learning to find diseases in potato leaves: A review,'' \textit{International Journal for Modern Trends in Science and Technology}, vol. 12, no. SI01, pp. 07--12, 2026.
+
+\bibitem{b7} T. A. Dame, G. B. Adera, and D. W. Girmaw, ``Deep learning-based potato leaf disease classification and severity assessment,'' \textit{Discover Applied Sciences}, vol. 7, no. 7, p. 649, 2025.
+
+\bibitem{b8} C.-Y. Chang and C.-C. Lai, ``Potato leaf disease detection based on a lightweight deep learning model,'' \textit{Machine Learning and Knowledge Extraction}, vol. 6, no. 4, pp. 2321--2335, 2024.
+
+\bibitem{b9} Y. \"Ozkan, ``Comparative evaluation of deep features and traditional classifiers in the detection of potato leaf diseases,'' \textit{Potato Research}, vol. 69, no. 4, p. 105, 2026.
+
+\bibitem{b10} A. Jain \textit{et al.}, ``Optimized CNN-based ensemble deep learning approach for potato leaf disease detection with data augmentation,'' \textit{Scientific Reports}, vol. 16, no. 1, Art. no. 22379, 2026.
+
+\bibitem{b11} J. Rashid \textit{et al.}, ``Multi-level deep learning model for potato leaf disease recognition,'' \textit{Electronics}, vol. 10, no. 17, p. 2064, 2021.
+
+\bibitem{b12} C. Zhang \textit{et al.}, ``Research on a potato leaf disease diagnosis system based on deep learning,'' \textit{Agriculture}, vol. 15, no. 4, p. 424, 2025.
+
+\bibitem{b13} S. Roy \textit{et al.}, ``A lightweight explainable hybrid convolutional neural network for potato leaf blight detection,'' \textit{Discover Artificial Intelligence}, vol. 6, p. 1462, 2026.
+
+\bibitem{b14} J. H. Sinamenye, A. Chatterjee, and R. Shrestha, ``Potato plant disease detection: leveraging hybrid deep learning models,'' \textit{BMC Plant Biology}, vol. 25, no. 1, p. 647, 2025.
+
+\bibitem{b15} A. Sharif \textit{et al.}, ``EnviroSpect-guided ConvMixer-ViT framework for environment-robust potato leaf disease detection,'' \textit{Frontiers in Plant Science}, vol. 17, p. 1886452, 2026.
+
+\bibitem{b16} A. Mondal, A. Chatterjee, and N. Avazov, ``A hybrid CNN-transformer model with adaptive activation function for potato leaf disease classification,'' \textit{Scientific Reports}, vol. 16, p. 4282, 2026.
+
+\bibitem{b17} M. Asif \textit{et al.}, ``MapReduce-based deep learning framework for potato leaf disease detection in sustainable precision agriculture,'' \textit{Scientific Reports}, vol. 16, p. 1607, 2026.
+
+\bibitem{b18} S. M. Brouwer, P. J. Wolters, E. Andreasson, E. Liljeroth, V. G. A. A. Vleeshouwers, and L. J. Grenville-Briggs, ``Double trouble: Co-infection of potato with the causal agents of late and early blight,'' \textit{Plant Pathology}, vol. 72, no. 8, pp. 1365--1379, 2023.
+
+\end{thebibliography}
+
+\end{document}
