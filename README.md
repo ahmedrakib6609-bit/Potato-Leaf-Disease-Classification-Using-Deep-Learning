@@ -36,10 +36,13 @@ PlantVillage dataset (potato classes only). Real-world images are field photos c
 Build `paper/latex/main.tex` on Overleaf .
 
 ## Author
-Md. Rakib Ahmed
+Md. Rakib Ahmed 
+
 Md. Abdullah Miah
+
 North East University Bangladesh (NEUB), Dept. of CSE, Sylhet, Bangladesh
 
 ## Supervisor
 Razorshi Prozzwal Talukder (Lecturer, CSE)
+
 North East University Bangladesh (NEUB), Dept. of CSE, Sylhet, Bangladesh
