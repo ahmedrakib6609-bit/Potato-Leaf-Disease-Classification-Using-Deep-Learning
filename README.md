@@ -1,7 +1,5 @@
 # Comparative Evaluation of Lightweight CNN and Hybrid Vision Transformer Models for Potato Leaf Disease Classification
 
-North East University Bangladesh (NEUB), Dept. of CSE, Sylhet, Bangladesh
-
 We compare **8 deep learning models** for classifying potato leaves into **Early Blight, Late Blight, Healthy**
 using the potato subset of PlantVillage (2152 images), plus a real-world field-image test.
 
@@ -40,6 +38,8 @@ Build `paper/latex/main.tex` on Overleaf .
 ## Author
 Md. Rakib Ahmed
 Md. Abdullah Miah
+North East University Bangladesh (NEUB), Dept. of CSE, Sylhet, Bangladesh
 
 ## Supervisor
 Razorshi Prozzwal Talukder (Lecturer, CSE)
+North East University Bangladesh (NEUB), Dept. of CSE, Sylhet, Bangladesh
